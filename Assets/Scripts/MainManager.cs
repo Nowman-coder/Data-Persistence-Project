@@ -10,13 +10,12 @@ public class MainManager : MonoBehaviour
     public Brick BrickPrefab;
     public int LineCount = 6;
     public Rigidbody Ball;
-
     public Text ScoreText;
+    public Text HighScoreText;
     public GameObject GameOverText;
-
     private bool m_Started = false;
     private int m_Points;
-
+    private int m_HighScore;
     private bool m_GameOver = false;
 
     // MIGRATED: InputAction replaces Input.GetKeyDown(KeyCode.Space)
@@ -43,6 +42,14 @@ public class MainManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        if (MenuManager.Instance != null)
+        {
+            m_HighScore = MenuManager.Instance.highScore;
+            if(MenuManager.Instance.highScorePlayerName != null)
+            {
+                UpdateHighScoreDisplay(MenuManager.Instance.highScorePlayerName);
+            }
+        }
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
 
@@ -83,6 +90,20 @@ public class MainManager : MonoBehaviour
         }
     }
 
+    void UpdateHighScoreDisplay(string name)
+    {
+        HighScoreText.text = $"Best Score : {name} : {m_HighScore}";
+    }
+
+    void SetHighScore()
+    {
+        m_HighScore = m_Points;
+        UpdateHighScoreDisplay(MenuManager.Instance.currentPlayerName);
+        MenuManager.Instance.highScorePlayerName = MenuManager.Instance.currentPlayerName;
+        MenuManager.Instance.highScore = m_HighScore;
+        MenuManager.Instance.SaveScore();
+    }
+
     void AddPoint(int point)
     {
         m_Points += point;
@@ -93,5 +114,9 @@ public class MainManager : MonoBehaviour
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+        if (m_Points > m_HighScore)
+        {
+            SetHighScore();
+        }
     }
 }
